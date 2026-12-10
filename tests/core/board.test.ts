@@ -123,7 +123,8 @@ describe('Sudoku board model', () => {
     // Conflicting fixed clues in initial puzzle (row, column, and 3x3 box)
     const rowConflict = '55' + VALID_PUZZLE_STRING.slice(2);
     const colConflict = VALID_PUZZLE_STRING.slice(0, 27) + '5' + VALID_PUZZLE_STRING.slice(28);
-    const boxConflict = VALID_PUZZLE_STRING.slice(0, 11) + '5' + VALID_PUZZLE_STRING.slice(12);
+    // Index 20 is (2, 2): no 5 in row 2 or col 2, but collides with (0, 0)=5 in box (0, 0)
+    const boxConflict = VALID_PUZZLE_STRING.slice(0, 20) + '5' + VALID_PUZZLE_STRING.slice(21);
 
     for (const badPuzzle of [rowConflict, colConflict, boxConflict]) {
       try {
