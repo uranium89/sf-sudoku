@@ -1,6 +1,38 @@
-/**
- * Platform-independent Sudoku constants and foundation entrypoint.
- * Board model and rules live under `src/core/` with zero UI or DOM dependencies.
- */
-export const SUDOKU_SIZE = 9;
-export const SUDOKU_BOX_SIZE = 3;
+export {
+  SUDOKU_BOX_SIZE,
+  SUDOKU_SIZE,
+  assertValidCoordinates,
+  canEditCell,
+  clearCell,
+  createBoard,
+  getCell,
+  isValidDigit,
+  resetBoard,
+  setCellValue,
+} from './board.js';
+
+export {
+  getBoardConflicts,
+  getCellConflicts,
+  isSolved,
+  isValidPlacement,
+  validatePlacement,
+  validateSolution,
+} from './rules.js';
+
+export { DEFAULT_PUZZLE, STARTER_PUZZLES, type SudokuPuzzleDefinition } from './puzzles.js';
+
+export {
+  SudokuValidationError,
+  type CellConflict,
+  type CellPosition,
+  type CellValue,
+  type ConflictScope,
+  type Digit,
+  type PlacementValidation,
+  type PuzzleInput,
+  type SolutionStatus,
+  type SudokuBoard,
+  type SudokuCell,
+  type SudokuErrorCode,
+} from './types.js';
