@@ -1,0 +1,231 @@
+:root {
+  --bg-page: #f6f4ef;
+  --bg-surface: #ffffff;
+  --bg-clue: #ece8df;
+  --bg-peer: #edf3fa;
+  --bg-selected: #dbeafe;
+  --bg-button-hover: #f1efe9;
+  --ink-primary: #18181b;
+  --ink-secondary: #52525b;
+  --ink-player: #1d4ed8;
+  --border-cell: #cbd5e1;
+  --border-box: #18181b;
+  --accent: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+.sudoku-app {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+.sudoku-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sudoku-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sudoku-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.sudoku-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 250px);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sudoku-board-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  width: 100%;
+  max-width: 486px;
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-surface);
+  border: 2.5px solid var(--border-box);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.sudoku-cell {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--border-cell);
+  border-bottom: 1px solid var(--border-cell);
+  background-color: var(--bg-surface);
+  color: var(--ink-player);
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 80ms ease;
+}
+
+.sudoku-cell[data-col='2'],
+.sudoku-cell[data-col='5'] {
+  border-right: 2px solid var(--border-box);
+}
+
+.sudoku-cell[data-col='8'] {
+  border-right: 0;
+}
+
+.sudoku-cell[data-row='2'],
+.sudoku-cell[data-row='5'] {
+  border-bottom: 2px solid var(--border-box);
+}
+
+.sudoku-cell[data-row='8'] {
+  border-bottom: 0;
+}
+
+.sudoku-cell[data-fixed='true'] {
+  background-color: var(--bg-clue);
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.sudoku-cell[data-peer='true'] {
+  background-color: var(--bg-peer);
+}
+
+.sudoku-cell[data-fixed='true'][data-peer='true'] {
+  background-color: #e2e8f0;
+}
+
+.sudoku-cell[data-selected='true'] {
+  background-color: var(--bg-selected);
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+
+.sudoku-cell:focus-visible,
+.keypad-btn:focus-visible,
+.action-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.sudoku-status {
+  margin: 0;
+  min-height: 1.5rem;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.sudoku-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.keypad-btn,
+.action-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid var(--border-cell);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease;
+}
+
+.keypad-btn:hover,
+.action-btn:hover {
+  background-color: var(--bg-button-hover);
+  border-color: var(--ink-secondary);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.action-btn--secondary {
+  color: var(--ink-secondary);
+}
+
+.sudoku-help {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 720px) {
+  .sudoku-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sudoku-board {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-cell,
+  .keypad-btn,
+  .action-btn {
+    transition: none;
+  }
+}
