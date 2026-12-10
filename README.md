@@ -2,6 +2,13 @@
 
 A playable Sudoku MVP built with a platform-independent core rules module and a browser UI layer.
 
+## Features (MVP)
+
+- **9×9 Sudoku Grid:** Clear 3×3 box boundaries, distinct fixed clues vs. player-entered digits, and peer/selection highlights.
+- **Keyboard & Pointer Input:** Click/tap cells or navigate with arrow keys; enter digits `1`–`9` via keyboard or the on-screen keypad; erase with `Backspace`, `Delete`, `0`, or `Clear`; restore initial clues with `Reset`.
+- **Fixed-Clue Protection & Conflict Feedback:** Fixed clues cannot be overwritten and explain why when targeted; row, column, and 3×3 box conflicts are highlighted live without silently changing unrelated cells.
+- **Completion Detection:** Recognizes a complete, valid 81-cell solution matching the current puzzle while ensuring incomplete or filled-but-invalid boards are never marked complete.
+
 ## Toolchain & Runtime
 
 - **Runtime:** Node.js >= 20 (`engines.node`)
@@ -19,7 +26,7 @@ A playable Sudoku MVP built with a platform-independent core rules module and a 
 ├── index.html                # Browser entry HTML
 ├── src/
 │   ├── core/                 # Platform-independent Sudoku model & rules (no DOM/UI imports)
-│   ├── ui/                   # Browser DOM interface and player interaction
+│   ├── ui/                   # Browser DOM interface, styles, and player interaction
 │   └── main.ts               # Browser bootstrap entrypoint
 └── tests/                    # Automated unit, architecture, and UI tests
 ```
@@ -40,10 +47,18 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
    npm run dev
    ```
 
+   Open the local URL printed by Vite (by default `http://localhost:5173/`).
+
 3. **Run tests**
 
    ```bash
    npm test
+   ```
+
+   To generate a coverage report:
+
+   ```bash
+   npm run test:coverage
    ```
 
 4. **Run static checks and production build**
@@ -57,3 +72,19 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
    - `npm run lint` — ESLint checks including core/UI boundary rules
    - `npm run build` — Production build output to `dist/`
    - `npm run preview` — Serve the production build locally
+
+## Known Limitations (MVP)
+
+- Ships with a single curated starter puzzle (`Classic #1`) to keep MVP scope focused.
+- Board progress lives in memory for the current session and resets on page reload.
+- Automated UI verification runs in `jsdom`; responsive sizing and contrast were audited via CSS tokens and layout rules (`max-width: 720px` single-column mobile breakpoint).
+
+## Post-MVP Follow-Up Ideas
+
+The following enhancements are intentionally out of MVP scope and tracked as future follow-up work:
+
+- Puzzle generator and curated multi-puzzle pack
+- Difficulty selection (Easy / Medium / Hard)
+- Candidate pencil marks (notes mode)
+- Undo / redo move history
+- Hint system and elapsed-time / persistence support
