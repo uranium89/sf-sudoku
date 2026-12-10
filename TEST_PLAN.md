@@ -7,10 +7,10 @@ Repository verification plan covering the 20 test types for `sf-sudoku`.
 | 1 | Unit tests | run | `npm test` | Verifies core board model, rules, and architecture boundaries |
 | 2 | Component tests | skip | none | No database, queue, filesystem, or HTTP boundary (pure core + client UI) |
 | 3 | Functional tests | run | `npm test` (`tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`, `tests/ui/mvp-flow.test.ts`) | Exercises full end-to-end play, conflict feedback, fixed-clue protection, and completion flow |
-| 4 | Contract tests | run | `npm test` (`tests/architecture.test.ts`, `tests/core/board.test.ts`) | Enforces core/UI boundary and typed error/board contracts |
-| 5 | Acceptance tests | run | `npm test` (`tests/core/rules.test.ts`, `tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`, `tests/ui/mvp-flow.test.ts`) | Verifies #4, #5, #6, and #2 MVP acceptance criteria |
+| 4 | Contract tests | run | `npm test` (`tests/architecture.test.ts`, `tests/core/board.test.ts`, `tests/deployment.test.ts`) | Enforces core/UI boundary, board contracts, and Vercel deployment config |
+| 5 | Acceptance tests | run | `npm test` (`tests/core/rules.test.ts`, `tests/ui/*.test.ts`) + live Vercel HTTP verification | Verifies #4, #5, #6, #2, and #12 acceptance criteria |
 | 6 | Regression tests | skip | none | No bug fixes recorded yet |
-| 7 | Smoke tests | run | `npm test` (`tests/smoke.test.ts`) + `npm run build` | Verifies app shell mounts and production bundle builds |
+| 7 | Smoke tests | run | `npm test` (`tests/smoke.test.ts`), `npm run build`, `vercel build --prod`, live Vercel URL check | Verifies app shell, Vite build, Vercel build output, and live deployed HTTP serving |
 | 8 | Fuzz tests | covered | `tests/core/board.test.ts` | Malformed puzzle strings, jagged arrays, out-of-range digits, conflicting clues |
 | 9 | Property-based tests | covered | `tests/core/rules.test.ts` | Row, column, box uniqueness and clue-preservation invariants |
 | 10 | Mutation tests | skip | none | Deferred until core rules module exists in Issue #4 |

@@ -73,6 +73,31 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
    - `npm run build` — Production build output to `dist/`
    - `npm run preview` — Serve the production build locally
 
+## Deployment (Vercel)
+
+Deployment settings are committed in `vercel.json`:
+
+- **Framework Preset:** `vite`
+- **Install Command:** `npm ci`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Node.js Engine:** `>=20.0.0` (declared in `package.json`)
+
+### Updating via Git Integration (Recommended)
+
+The Vercel project is connected to `https://github.com/uranium89/sf-sudoku`:
+
+- Pushing or merging to `main` triggers a production deployment.
+- Opening or updating a pull request creates an isolated Vercel preview deployment.
+
+### Local Build & Manual CLI Deployment
+
+```bash
+vercel link --yes --project sf-sudoku
+vercel build --prod
+vercel deploy --prod --prebuilt
+```
+
 ## Known Limitations (MVP)
 
 - Ships with a single curated starter puzzle (`Classic #1`) to keep MVP scope focused.
