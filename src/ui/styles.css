@@ -4,12 +4,18 @@
   --bg-clue: #ece8df;
   --bg-peer: #edf3fa;
   --bg-selected: #dbeafe;
+  --bg-conflict: #fee2e2;
+  --bg-complete: #dcfce7;
   --bg-button-hover: #f1efe9;
   --ink-primary: #18181b;
   --ink-secondary: #52525b;
   --ink-player: #1d4ed8;
+  --ink-conflict: #b91c1c;
+  --ink-complete: #166534;
   --border-cell: #cbd5e1;
   --border-box: #18181b;
+  --border-conflict: #dc2626;
+  --border-complete: #16a34a;
   --accent: #1d4ed8;
   --accent-contrast: #ffffff;
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -145,6 +151,49 @@ body {
 .sudoku-cell[data-selected='true'] {
   background-color: var(--bg-selected);
   box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+
+.sudoku-cell[data-conflict='true'] {
+  background-color: var(--bg-conflict);
+  color: var(--ink-conflict);
+}
+
+.sudoku-cell[data-fixed='true'][data-conflict='true'] {
+  background-color: #fecaca;
+  color: var(--ink-conflict);
+}
+
+.sudoku-cell[data-selected='true'][data-conflict='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--border-conflict);
+}
+
+.sudoku-board[data-complete='true'] {
+  border-color: var(--border-complete);
+}
+
+.sudoku-banner {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-complete);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-complete);
+  color: var(--ink-complete);
+  font-weight: 600;
+}
+
+.sudoku-status[data-state='conflict'] {
+  color: var(--ink-conflict);
+  font-weight: 600;
+}
+
+.sudoku-status[data-state='complete'] {
+  color: var(--ink-complete);
+  font-weight: 600;
+}
+
+.sudoku-status[data-state='locked'] {
+  color: var(--ink-primary);
+  font-weight: 600;
 }
 
 .sudoku-cell:focus-visible,

@@ -6,9 +6,9 @@ Repository verification plan covering the 20 test types for `sf-sudoku`.
 | --- | --- | --- | --- | --- |
 | 1 | Unit tests | run | `npm test` | Verifies core board model, rules, and architecture boundaries |
 | 2 | Component tests | skip | none | No database, queue, filesystem, or HTTP boundary (pure core + client UI) |
-| 3 | Functional tests | run | `npm test` (`tests/ui/board-ui.test.ts`) | Exercises board rendering, cell selection, keyboard/keypad input, and reset |
+| 3 | Functional tests | run | `npm test` (`tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`) | Exercises board rendering, cell selection, conflict feedback, fixed-clue protection, and completion flow |
 | 4 | Contract tests | run | `npm test` (`tests/architecture.test.ts`, `tests/core/board.test.ts`) | Enforces core/UI boundary and typed error/board contracts |
-| 5 | Acceptance tests | run | `npm test` (`tests/core/rules.test.ts`, `tests/ui/board-ui.test.ts`) | Verifies #4 rules and #5 player input criteria |
+| 5 | Acceptance tests | run | `npm test` (`tests/core/rules.test.ts`, `tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`) | Verifies #4, #5, and #6 MVP acceptance criteria |
 | 6 | Regression tests | skip | none | No bug fixes recorded yet |
 | 7 | Smoke tests | run | `npm test` (`tests/smoke.test.ts`) + `npm run build` | Verifies app shell mounts and production bundle builds |
 | 8 | Fuzz tests | covered | `tests/core/board.test.ts` | Malformed puzzle strings, jagged arrays, out-of-range digits, conflicting clues |
@@ -21,6 +21,6 @@ Repository verification plan covering the 20 test types for `sf-sudoku`.
 | 15 | Performance tests | skip | none | Static client-side shell has no backend SLOs |
 | 16 | Benchmark tests | skip | none | No solver or hot algorithm yet |
 | 17 | Usability tests | run | browser inspection + keyboard navigation tests | Verifies visible selection, focus ring, and keyboard/keypad input |
-| 18 | UI/UX tests | run | `npm test` (`tests/ui/board-ui.test.ts`) + live browser check | Tests 9×9 grid, 3×3 boxes, fixed vs editable distinction, and input controls |
+| 18 | UI/UX tests | run | `npm test` (`tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`) | Tests 9×9 grid, 3×3 boxes, conflict indicators, completion banner, and input controls |
 | 19 | Penetration tests | skip | none | Client-side static app with no server, auth, or network endpoints |
 | 20 | Threat modeling | skip | none | Client-side static app with no credentials, storage, or user secrets |
