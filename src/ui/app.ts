@@ -9,6 +9,7 @@ import {
   SUDOKU_SIZE,
   SudokuBoard,
   SudokuPuzzleDefinition,
+  validateSolution,
 } from '../core/index.js';
 
 interface Position {
@@ -16,20 +17,10 @@ interface Position {
   col: number;
 }
 
+type StatusState = 'playing' | 'conflict' | 'locked' | 'complete';
+
 function getBoxIndex(row: number, col: number): number {
   return Math.floor(row / SUDOKU_BOX_SIZE) * SUDOKU_BOX_SIZE + Math.floor(col / SUDOKU_BOX_SIZE);
-}
-
-function countEmptyCells(board: SudokuBoard): number {
-  let empty = 0;
-  for (let row = 0; row < SUDOKU_SIZE; row++) {
-    for (let col = 0; col < SUDOKU_SIZE; col++) {
-      if (board.cells[row]![col]!.value === null) {
-        empty++;
-      }
-    }
-  }
-  return empty;
 }
 
 function isPeerCell(a: Position | null, row: number, col: number): boolean {
@@ -44,7 +35,7 @@ function isPeerCell(a: Position | null, row: number, col: number): boolean {
 }
 
 /**
- * Mounts the interactive Sudoku board and player input controls into `container`.
+ * Mounts the interactive Sudoku board, validation feedback, and completion UI into `container`.
  */
 export function mountApp(
   container: HTMLElement,
@@ -54,6 +45,7 @@ export function mountApp(
 
   let board: SudokuBoard = createBoard(puzzleDef.puzzle);
   let selected: Position | null = { row: 0, col: 0 };
+  let lockedFeedback: string | null = null;
 
   const shell = document.createElement('main');
   shell.className = 'sudoku-app';
@@ -72,6 +64,13 @@ export function mountApp(
 
   header.append(title, subtitle);
 
+  const completionBanner = document.createElement('div');
+  completionBanner.className = 'sudoku-banner';
+  completionBanner.dataset.testid = 'completion-banner';
+  completionBanner.setAttribute('role', 'status');
+  completionBanner.hidden = true;
+  completionBanner.textContent = 'Puzzle complete! Every row, column, and 3×3 box is valid.';
+
   const workspace = document.createElement('section');
   workspace.className = 'sudoku-workspace';
 
@@ -82,51 +81,90 @@ export function mountApp(
   grid.className = 'sudoku-board';
   grid.setAttribute('role', 'grid');
   grid.setAttribute('aria-label', `${puzzleDef.title} 9 by 9 Sudoku board`);
+  grid.dataset.complete = 'false';
 
   const status = document.createElement('p');
   status.className = 'sudoku-status';
   status.dataset.testid = 'game-status';
+  status.dataset.state = 'playing';
   status.setAttribute('aria-live', 'polite');
 
   const cellButtons: HTMLButtonElement[][] = [];
 
   const syncGrid = (): void => {
+    const solutionStatus = validateSolution(board, puzzleDef.puzzle);
+    const conflictKeys = new Set(
+      solutionStatus.conflicts.map((conflict) => `${conflict.row},${conflict.col}`),
+    );
+
     for (let row = 0; row < SUDOKU_SIZE; row++) {
       for (let col = 0; col < SUDOKU_SIZE; col++) {
         const cell = board.cells[row]![col]!;
         const button = cellButtons[row]![col]!;
         const isSelected = selected?.row === row && selected?.col === col;
         const isPeer = isPeerCell(selected, row, col);
+        const isConflict = conflictKeys.has(`${row},${col}`);
 
         button.textContent = cell.value === null ? '' : String(cell.value);
         button.dataset.fixed = String(cell.fixed);
         button.dataset.selected = String(isSelected);
         button.dataset.peer = String(isPeer);
+        button.dataset.conflict = String(isConflict);
         button.setAttribute('aria-selected', String(isSelected));
+        button.setAttribute('aria-invalid', String(isConflict));
         button.tabIndex = isSelected ? 0 : -1;
 
         const kindLabel = cell.fixed ? 'fixed clue' : 'editable';
         const valueLabel = cell.value === null ? 'empty' : String(cell.value);
+        const conflictLabel = isConflict ? ', conflict' : '';
         button.setAttribute(
           'aria-label',
-          `Row ${row + 1}, Column ${col + 1}, ${kindLabel}, ${valueLabel}`,
+          `Row ${row + 1}, Column ${col + 1}, ${kindLabel}, ${valueLabel}${conflictLabel}`,
         );
       }
     }
 
-    const remaining = countEmptyCells(board);
-    status.textContent =
-      remaining === 0
-        ? 'All 81 cells filled.'
-        : `${remaining} empty ${remaining === 1 ? 'cell' : 'cells'} remaining.`;
+    grid.dataset.complete = String(solutionStatus.solved);
+    completionBanner.hidden = !solutionStatus.solved;
+
+    let nextState: StatusState = 'playing';
+    let nextMessage = '';
+
+    if (solutionStatus.solved) {
+      nextState = 'complete';
+      nextMessage = 'Puzzle solved! All 81 cells are valid.';
+    } else if (lockedFeedback !== null) {
+      nextState = 'locked';
+      nextMessage = lockedFeedback;
+    } else if (solutionStatus.conflicts.length > 0) {
+      nextState = 'conflict';
+      const count = solutionStatus.conflicts.length;
+      nextMessage =
+        solutionStatus.emptyCells === 0
+          ? `Board is full, but ${count} cells have rule conflicts.`
+          : `${count} ${count === 1 ? 'cell has a' : 'cells have'} rule conflict${count === 1 ? '' : 's'}. Correct or clear highlighted cells.`;
+    } else {
+      nextState = 'playing';
+      const remaining = solutionStatus.emptyCells;
+      nextMessage = `${remaining} empty ${remaining === 1 ? 'cell' : 'cells'} remaining.`;
+    }
+
+    status.dataset.state = nextState;
+    status.textContent = nextMessage;
   };
 
   const selectCell = (row: number, col: number, focus = false): void => {
     selected = { row, col };
+    lockedFeedback = null;
     syncGrid();
     if (focus) {
       cellButtons[row]![col]!.focus();
     }
+  };
+
+  const reportFixedClueLock = (pos: Position): void => {
+    lockedFeedback = `Fixed clue at Row ${pos.row + 1}, Column ${pos.col + 1} cannot be edited.`;
+    syncGrid();
   };
 
   const applyDigitToSelected = (digit: Digit): void => {
@@ -135,8 +173,10 @@ export function mountApp(
     }
     const target = board.cells[selected.row]![selected.col]!;
     if (target.fixed) {
+      reportFixedClueLock(selected);
       return;
     }
+    lockedFeedback = null;
     board = setCellValue(board, selected.row, selected.col, digit);
     syncGrid();
   };
@@ -147,8 +187,10 @@ export function mountApp(
     }
     const target = board.cells[selected.row]![selected.col]!;
     if (target.fixed) {
+      reportFixedClueLock(selected);
       return;
     }
+    lockedFeedback = null;
     board = clearCell(board, selected.row, selected.col);
     syncGrid();
   };
@@ -255,6 +297,7 @@ export function mountApp(
   resetBtn.textContent = 'Reset';
   resetBtn.addEventListener('click', () => {
     board = resetBoard(board);
+    lockedFeedback = null;
     syncGrid();
   });
 
@@ -267,7 +310,7 @@ export function mountApp(
 
   controls.append(keypad, actionRow, helpText);
   workspace.append(boardPanel, controls);
-  shell.append(header, workspace);
+  shell.append(header, completionBanner, workspace);
   container.append(shell);
 
   syncGrid();
