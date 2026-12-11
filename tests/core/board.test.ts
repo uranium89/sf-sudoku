@@ -4,6 +4,7 @@ import {
   clearCell,
   createBoard,
   getCell,
+  hasPlayerProgress,
   resetBoard,
   setCellValue,
   SudokuValidationError,
@@ -66,8 +67,12 @@ describe('Sudoku board model', () => {
     expect(getCell(cleared, 0, 2).value).toBeNull();
 
     const multiEdited = setCellValue(setCellValue(board, 0, 2, 4), 0, 3, 6);
+    expect(hasPlayerProgress(board)).toBe(false);
+    expect(hasPlayerProgress(multiEdited)).toBe(true);
+
     const reset = resetBoard(multiEdited);
     expect(reset).toEqual(board);
+    expect(hasPlayerProgress(reset)).toBe(false);
   });
 
   it('rejects edits to fixed clues', () => {

@@ -227,6 +227,46 @@ body {
   font-weight: 600;
 }
 
+.sudoku-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-conflict);
+  border-radius: var(--radius-md);
+  background-color: #fffbeb;
+  color: var(--ink-primary);
+}
+
+.sudoku-confirm[hidden] {
+  display: none;
+}
+
+.sudoku-confirm-message {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sudoku-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.action-btn--primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.action-btn--primary:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
 .sudoku-status[data-state='conflict'] {
   color: var(--ink-conflict);
   font-weight: 600;

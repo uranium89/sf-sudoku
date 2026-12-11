@@ -5,6 +5,8 @@ import {
   DIFFICULTIES,
   Difficulty,
   Digit,
+  hasPlayerProgress,
+  pickPuzzle,
   resetBoard,
   setCellValue,
   SUDOKU_BOX_SIZE,
@@ -51,10 +53,15 @@ export function mountApp(
 ): void {
   container.replaceChildren();
 
-  let board: SudokuBoard = createBoard(puzzleDef.puzzle);
-  let currentLevel: Difficulty = puzzleDef.difficulty;
+  let activePuzzle: SudokuPuzzleDefinition = puzzleDef;
+  let board: SudokuBoard = createBoard(activePuzzle.puzzle);
+  let currentLevel: Difficulty = activePuzzle.difficulty;
+  let pendingLevel: Difficulty | null = null;
   let selected: Position | null = { row: 0, col: 0 };
   let lockedFeedback: string | null = null;
+  const lastPuzzleIdByLevel: Partial<Record<Difficulty, string>> = {
+    [activePuzzle.difficulty]: activePuzzle.id,
+  };
 
   const shell = document.createElement('main');
   shell.className = 'sudoku-app';
@@ -72,7 +79,8 @@ export function mountApp(
 
   const subtitle = document.createElement('p');
   subtitle.className = 'sudoku-subtitle';
-  subtitle.textContent = puzzleDef.title;
+  subtitle.dataset.testid = 'puzzle-title';
+  subtitle.textContent = activePuzzle.title;
 
   titleGroup.append(title, subtitle);
 
@@ -94,33 +102,46 @@ export function mountApp(
     }
   };
 
-  DIFFICULTIES.forEach((level, index) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'difficulty-btn';
-    btn.dataset.difficulty = level;
-    btn.textContent = DIFFICULTY_LABELS[level];
-    btn.addEventListener('click', () => {
-      currentLevel = level;
-      syncLevelSelector();
-    });
-    btn.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        const nextLevel = DIFFICULTIES[(index + 1) % DIFFICULTIES.length]!;
-        levelButtons.get(nextLevel)?.focus();
-      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        const prevLevel = DIFFICULTIES[(index - 1 + DIFFICULTIES.length) % DIFFICULTIES.length]!;
-        levelButtons.get(prevLevel)?.focus();
-      }
-    });
-    levelButtons.set(level, btn);
-    levelSelector.append(btn);
-  });
+  const confirmDialog = document.createElement('div');
+  confirmDialog.className = 'sudoku-confirm';
+  confirmDialog.dataset.testid = 'level-change-confirm';
+  confirmDialog.setAttribute('role', 'alertdialog');
+  confirmDialog.setAttribute('aria-label', 'Confirm difficulty change');
+  confirmDialog.hidden = true;
 
-  syncLevelSelector();
-  header.append(titleGroup, levelSelector);
+  const confirmMessage = document.createElement('p');
+  confirmMessage.className = 'sudoku-confirm-message';
+
+  const confirmActions = document.createElement('div');
+  confirmActions.className = 'sudoku-confirm-actions';
+
+  const confirmProceedBtn = document.createElement('button');
+  confirmProceedBtn.type = 'button';
+  confirmProceedBtn.className = 'action-btn action-btn--primary';
+  confirmProceedBtn.dataset.action = 'confirm-level-change';
+  confirmProceedBtn.textContent = 'Start new game';
+
+  const confirmCancelBtn = document.createElement('button');
+  confirmCancelBtn.type = 'button';
+  confirmCancelBtn.className = 'action-btn action-btn--secondary';
+  confirmCancelBtn.dataset.action = 'cancel-level-change';
+  confirmCancelBtn.textContent = 'Cancel';
+
+  confirmActions.append(confirmProceedBtn, confirmCancelBtn);
+  confirmDialog.append(confirmMessage, confirmActions);
+
+  const syncConfirmDialog = (): void => {
+    if (pendingLevel === null) {
+      confirmDialog.hidden = true;
+      confirmMessage.textContent = '';
+      delete confirmDialog.dataset.pendingLevel;
+      return;
+    }
+
+    confirmDialog.hidden = false;
+    confirmDialog.dataset.pendingLevel = pendingLevel;
+    confirmMessage.textContent = `Start a new ${DIFFICULTY_LABELS[pendingLevel]} puzzle? Current progress will be lost.`;
+  };
 
   const completionBanner = document.createElement('div');
   completionBanner.className = 'sudoku-banner';
@@ -138,7 +159,7 @@ export function mountApp(
   const grid = document.createElement('div');
   grid.className = 'sudoku-board';
   grid.setAttribute('role', 'grid');
-  grid.setAttribute('aria-label', `${puzzleDef.title} 9 by 9 Sudoku board`);
+  grid.setAttribute('aria-label', `${activePuzzle.title} 9 by 9 Sudoku board`);
   grid.dataset.complete = 'false';
 
   const status = document.createElement('p');
@@ -150,7 +171,7 @@ export function mountApp(
   const cellButtons: HTMLButtonElement[][] = [];
 
   const syncGrid = (): void => {
-    const solutionStatus = validateSolution(board, puzzleDef.puzzle);
+    const solutionStatus = validateSolution(board, activePuzzle.puzzle);
     const conflictKeys = new Set(
       solutionStatus.conflicts.map((conflict) => `${conflict.row},${conflict.col}`),
     );
@@ -235,6 +256,10 @@ export function mountApp(
       return;
     }
     lockedFeedback = null;
+    if (pendingLevel !== null) {
+      pendingLevel = null;
+      syncConfirmDialog();
+    }
     board = setCellValue(board, selected.row, selected.col, digit);
     syncGrid();
   };
@@ -249,6 +274,10 @@ export function mountApp(
       return;
     }
     lockedFeedback = null;
+    if (pendingLevel !== null) {
+      pendingLevel = null;
+      syncConfirmDialog();
+    }
     board = clearCell(board, selected.row, selected.col);
     syncGrid();
   };
@@ -356,7 +385,95 @@ export function mountApp(
   resetBtn.addEventListener('click', () => {
     board = resetBoard(board);
     lockedFeedback = null;
+    pendingLevel = null;
+    syncConfirmDialog();
     syncGrid();
+  });
+
+  const startNewGameForLevel = (level: Difficulty): void => {
+    const nextPuzzle = pickPuzzle(level, {
+      previousId: lastPuzzleIdByLevel[level] ?? activePuzzle.id,
+    });
+    lastPuzzleIdByLevel[level] = nextPuzzle.id;
+    activePuzzle = nextPuzzle;
+    currentLevel = nextPuzzle.difficulty;
+    board = createBoard(nextPuzzle.puzzle);
+    selected = { row: 0, col: 0 };
+    lockedFeedback = null;
+    pendingLevel = null;
+    subtitle.textContent = nextPuzzle.title;
+    grid.setAttribute('aria-label', `${nextPuzzle.title} 9 by 9 Sudoku board`);
+    syncLevelSelector();
+    syncConfirmDialog();
+    syncGrid();
+  };
+
+  const requestLevelChange = (level: Difficulty): void => {
+    if (level === currentLevel) {
+      if (pendingLevel !== null) {
+        pendingLevel = null;
+        syncConfirmDialog();
+      }
+      return;
+    }
+
+    const isSolvedBoard = validateSolution(board, activePuzzle.puzzle).solved;
+    if (!isSolvedBoard && hasPlayerProgress(board)) {
+      pendingLevel = level;
+      syncConfirmDialog();
+      confirmProceedBtn.focus();
+      return;
+    }
+
+    startNewGameForLevel(level);
+  };
+
+  DIFFICULTIES.forEach((level, index) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'difficulty-btn';
+    btn.dataset.difficulty = level;
+    btn.textContent = DIFFICULTY_LABELS[level];
+    btn.addEventListener('click', () => {
+      requestLevelChange(level);
+    });
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        const nextLevel = DIFFICULTIES[(index + 1) % DIFFICULTIES.length]!;
+        levelButtons.get(nextLevel)?.focus();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prevLevel = DIFFICULTIES[(index - 1 + DIFFICULTIES.length) % DIFFICULTIES.length]!;
+        levelButtons.get(prevLevel)?.focus();
+      }
+    });
+    levelButtons.set(level, btn);
+    levelSelector.append(btn);
+  });
+
+  syncLevelSelector();
+  header.append(titleGroup, levelSelector);
+
+  confirmProceedBtn.addEventListener('click', () => {
+    if (pendingLevel !== null) {
+      startNewGameForLevel(pendingLevel);
+    }
+  });
+
+  confirmCancelBtn.addEventListener('click', () => {
+    pendingLevel = null;
+    syncConfirmDialog();
+    levelButtons.get(currentLevel)?.focus();
+  });
+
+  confirmDialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      pendingLevel = null;
+      syncConfirmDialog();
+      levelButtons.get(currentLevel)?.focus();
+    }
   });
 
   actionRow.append(clearBtn, resetBtn);
@@ -368,7 +485,7 @@ export function mountApp(
 
   controls.append(keypad, actionRow, helpText);
   workspace.append(boardPanel, controls);
-  shell.append(header, completionBanner, workspace);
+  shell.append(header, confirmDialog, completionBanner, workspace);
   container.append(shell);
 
   syncGrid();
