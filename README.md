@@ -88,6 +88,11 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for pull request checks, `CHANGELOG.md` (`Unreleased`) update instructions, and SemVer bump rules.
 - See [docs/RELEASE.md](docs/RELEASE.md) for the Semantic Versioning policy, release checklist, reproducible artifact verification, and Vercel/Git rollback procedures.
 
+## Changelog & Security
+
+- **Release History:** See [CHANGELOG.md](CHANGELOG.md) for unreleased work and dated release notes.
+- **Security Policy:** See [SECURITY.md](SECURITY.md) for supported versions and private vulnerability reporting instructions.
+
 ## Deployment (Vercel)
 
 Deployment settings are committed in `vercel.json`:
