@@ -23,11 +23,13 @@ export {
 export { DEFAULT_PUZZLE, STARTER_PUZZLES, type SudokuPuzzleDefinition } from './puzzles.js';
 
 export {
+  DIFFICULTIES,
   SudokuValidationError,
   type CellConflict,
   type CellPosition,
   type CellValue,
   type ConflictScope,
+  type Difficulty,
   type Digit,
   type PlacementValidation,
   type PuzzleInput,

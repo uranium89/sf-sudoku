@@ -1,6 +1,9 @@
+import type { Difficulty } from './types.js';
+
 export interface SudokuPuzzleDefinition {
   readonly id: string;
   readonly title: string;
+  readonly difficulty: Difficulty;
   readonly puzzle: string;
   readonly solution: string;
 }
@@ -9,6 +12,7 @@ export const STARTER_PUZZLES: readonly SudokuPuzzleDefinition[] = [
   {
     id: 'classic-1',
     title: 'Classic #1',
+    difficulty: 'medium',
     puzzle:
       '530070000' +
       '600195000' +
