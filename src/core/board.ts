@@ -251,3 +251,10 @@ export function resetBoard(board: SudokuBoard): SudokuBoard {
   );
   return { cells };
 }
+
+/**
+ * Returns true if at least one editable cell currently contains a player-entered digit.
+ */
+export function hasPlayerProgress(board: SudokuBoard): boolean {
+  return board.cells.some((rowCells) => rowCells.some((cell) => !cell.fixed && cell.value !== null));
+}

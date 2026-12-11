@@ -6,6 +6,7 @@ export {
   clearCell,
   createBoard,
   getCell,
+  hasPlayerProgress,
   isValidDigit,
   resetBoard,
   setCellValue,
