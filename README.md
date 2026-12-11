@@ -17,19 +17,26 @@ A playable Sudoku web app built with a platform-independent core rules module an
 - **Bundler / Dev Server:** Vite
 - **Test Runner:** Vitest (with `jsdom` for UI tests)
 - **Linter:** ESLint (`typescript-eslint`)
-- **CI:** GitHub Actions (`.github/workflows/ci.yml`)
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)
 
 ## Project Structure
 
 ```text
 .
-├── .github/workflows/ci.yml  # Automated typecheck, lint, test, and build checks
+├── .github/workflows/
+│   ├── ci.yml                # Automated typecheck, lint, test, build, and release metadata checks
+│   └── release.yml           # Reproducible release build, checksum manifest, and GitHub Release
+├── docs/
+│   └── RELEASE.md            # Versioning, release workflow, reproducibility, and rollback guide
+├── scripts/
+│   ├── release-check.mjs     # Validates SemVer, lockfile sync, CHANGELOG.md, and git tag
+│   └── release-manifest.mjs  # Generates deterministic SHA256SUMS.txt & release-manifest.json
 ├── index.html                # Browser entry HTML
 ├── src/
 │   ├── core/                 # Platform-independent Sudoku model & rules (no DOM/UI imports)
 │   ├── ui/                   # Browser DOM interface, styles, and player interaction
 │   └── main.ts               # Browser bootstrap entrypoint
-└── tests/                    # Automated unit, architecture, and UI tests
+└── tests/                    # Automated unit, architecture, release, and UI tests
 ```
 
 Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `src/core/` stays independent of any platform or UI framework (enforced by ESLint rules and `tests/architecture.test.ts`).
@@ -70,9 +77,15 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
 
    Individual commands:
    - `npm run typecheck` — TypeScript type checking (`tsc --noEmit`)
-   - `npm run lint` — ESLint checks including core/UI boundary rules
+   - `npm run lint` — ESLint checks including core/UI import & global restrictions
    - `npm run build` — Production build output to `dist/`
+   - `npm run release:check` — Verify version, lockfile, `CHANGELOG.md`, and deployment config
+   - `npm run release:manifest` — Generate deterministic checksums and release notes in `release-artifacts/`
    - `npm run preview` — Serve the production build locally
+
+## Release Process
+
+See [docs/RELEASE.md](docs/RELEASE.md) for the Semantic Versioning policy, release checklist, reproducible artifact verification, and Vercel/Git rollback procedures.
 
 ## Deployment (Vercel)
 
