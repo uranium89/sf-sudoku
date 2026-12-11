@@ -206,8 +206,8 @@ export function mountApp(
     grid.dataset.complete = String(solutionStatus.solved);
     completionBanner.hidden = !solutionStatus.solved;
 
-    let nextState: StatusState = 'playing';
-    let nextMessage = '';
+    let nextState: StatusState;
+    let nextMessage: string;
 
     if (solutionStatus.solved) {
       nextState = 'complete';
