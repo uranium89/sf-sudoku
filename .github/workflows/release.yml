@@ -84,7 +84,7 @@ jobs:
           (cd release-artifacts && sha256sum "sf-sudoku-${RELEASE_TAG}.tar.gz" > "sf-sudoku-${RELEASE_TAG}.tar.gz.sha256")
 
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sf-sudoku-${{ env.RELEASE_TAG }}
           path: release-artifacts/
