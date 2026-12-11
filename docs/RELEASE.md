@@ -26,12 +26,19 @@ All release metadata must remain synchronized in Git:
 
 ---
 
+## Contributor Changelog Updates
+
+Contributors add user-facing changes under `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) during regular feature and bug-fix PRs (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Maintainers leave `## [Unreleased]` in place at the top of `CHANGELOG.md` and promote its entries into a dated release section when cutting a release.
+
+---
+
 ## Release Workflow
 
 ### 1. Pre-flight Checks
 
-1. Confirm all issues/PRs planned for the release are merged to `main` and passing [CI](file:///Users/vinhpham/Documents/Github/sf-sudoku/.github/workflows/ci.yml).
-2. Sync your local `main` branch:
+1. Confirm all issues/PRs planned for the release are merged to `main` and passing [CI](../.github/workflows/ci.yml).
+2. Review the `## [Unreleased]` section of `CHANGELOG.md` to decide the appropriate SemVer bump (`MAJOR`, `MINOR`, or `PATCH`).
+3. Sync your local `main` branch:
    ```bash
    git checkout main
    git pull --ff-only origin main
@@ -49,7 +56,7 @@ git checkout -b release/vX.Y.Z
    ```bash
    npm version X.Y.Z --no-git-tag-version
    ```
-2. Update `CHANGELOG.md` with a `## [X.Y.Z] - YYYY-MM-DD` section summarizing Added, Changed, Fixed, and Security/Maintenance items.
+2. Move the entries from `## [Unreleased]` in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section directly below it, keeping `## [Unreleased]` at the top for future PRs and grouping items under `Added`, `Changed`, `Fixed`, and `Security` as applicable.
 3. Update `README.md` or `TEST_PLAN.md` if release-facing features, scripts, or test coverage changed.
 
 ### 3. Verify Locally

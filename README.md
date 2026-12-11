@@ -83,9 +83,10 @@ Framework and browser DOM choices are confined to `src/ui/` and `src/main.ts`; `
    - `npm run release:manifest` — Generate deterministic checksums and release notes in `release-artifacts/`
    - `npm run preview` — Serve the production build locally
 
-## Release Process
+## Release Process & Contributing
 
-See [docs/RELEASE.md](docs/RELEASE.md) for the Semantic Versioning policy, release checklist, reproducible artifact verification, and Vercel/Git rollback procedures.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for pull request checks, `CHANGELOG.md` (`Unreleased`) update instructions, and SemVer bump rules.
+- See [docs/RELEASE.md](docs/RELEASE.md) for the Semantic Versioning policy, release checklist, reproducible artifact verification, and Vercel/Git rollback procedures.
 
 ## Deployment (Vercel)
 
