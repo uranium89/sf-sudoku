@@ -20,7 +20,13 @@ export {
   validateSolution,
 } from './rules.js';
 
-export { DEFAULT_PUZZLE, STARTER_PUZZLES, type SudokuPuzzleDefinition } from './puzzles.js';
+export {
+  DEFAULT_PUZZLE,
+  DIFFICULTY_CLUE_RANGES,
+  STARTER_PUZZLES,
+  type ClueRange,
+  type SudokuPuzzleDefinition,
+} from './puzzles.js';
 
 export {
   DIFFICULTIES,
