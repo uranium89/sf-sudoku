@@ -2,6 +2,8 @@ import {
   clearCell,
   createBoard,
   DEFAULT_PUZZLE,
+  DIFFICULTIES,
+  Difficulty,
   Digit,
   resetBoard,
   setCellValue,
@@ -18,6 +20,12 @@ interface Position {
 }
 
 type StatusState = 'playing' | 'conflict' | 'locked' | 'complete';
+
+const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+};
 
 function getBoxIndex(row: number, col: number): number {
   return Math.floor(row / SUDOKU_BOX_SIZE) * SUDOKU_BOX_SIZE + Math.floor(col / SUDOKU_BOX_SIZE);
@@ -44,6 +52,7 @@ export function mountApp(
   container.replaceChildren();
 
   let board: SudokuBoard = createBoard(puzzleDef.puzzle);
+  let currentLevel: Difficulty = puzzleDef.difficulty;
   let selected: Position | null = { row: 0, col: 0 };
   let lockedFeedback: string | null = null;
 
@@ -54,6 +63,9 @@ export function mountApp(
   const header = document.createElement('header');
   header.className = 'sudoku-header';
 
+  const titleGroup = document.createElement('div');
+  titleGroup.className = 'sudoku-title-group';
+
   const title = document.createElement('h1');
   title.className = 'sudoku-title';
   title.textContent = 'Sudoku';
@@ -62,7 +74,53 @@ export function mountApp(
   subtitle.className = 'sudoku-subtitle';
   subtitle.textContent = puzzleDef.title;
 
-  header.append(title, subtitle);
+  titleGroup.append(title, subtitle);
+
+  const levelSelector = document.createElement('div');
+  levelSelector.className = 'difficulty-selector';
+  levelSelector.dataset.testid = 'difficulty-selector';
+  levelSelector.setAttribute('role', 'group');
+  levelSelector.setAttribute('aria-label', 'Difficulty level');
+
+  const levelButtons = new Map<Difficulty, HTMLButtonElement>();
+
+  const syncLevelSelector = (): void => {
+    levelSelector.dataset.level = currentLevel;
+    for (const level of DIFFICULTIES) {
+      const btn = levelButtons.get(level);
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(level === currentLevel));
+      }
+    }
+  };
+
+  DIFFICULTIES.forEach((level, index) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'difficulty-btn';
+    btn.dataset.difficulty = level;
+    btn.textContent = DIFFICULTY_LABELS[level];
+    btn.addEventListener('click', () => {
+      currentLevel = level;
+      syncLevelSelector();
+    });
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        const nextLevel = DIFFICULTIES[(index + 1) % DIFFICULTIES.length]!;
+        levelButtons.get(nextLevel)?.focus();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prevLevel = DIFFICULTIES[(index - 1 + DIFFICULTIES.length) % DIFFICULTIES.length]!;
+        levelButtons.get(prevLevel)?.focus();
+      }
+    });
+    levelButtons.set(level, btn);
+    levelSelector.append(btn);
+  });
+
+  syncLevelSelector();
+  header.append(titleGroup, levelSelector);
 
   const completionBanner = document.createElement('div');
   completionBanner.className = 'sudoku-banner';
