@@ -4,7 +4,9 @@ import {
   DEFAULT_PUZZLE,
   DIFFICULTIES,
   DIFFICULTY_CLUE_RANGES,
+  getPuzzlesByDifficulty,
   isSolved,
+  pickPuzzle,
   STARTER_PUZZLES,
   SUDOKU_BOX_SIZE,
   SUDOKU_SIZE,
@@ -147,5 +149,45 @@ describe('Difficulty and puzzle pack', () => {
       const solvedBoard = createBoard(puzzleDef.solution);
       expect(isSolved(solvedBoard, puzzleDef.puzzle)).toBe(true);
     }
+  });
+});
+
+describe('pickPuzzle', () => {
+  it('only returns puzzles matching the requested difficulty level', () => {
+    for (const level of DIFFICULTIES) {
+      const expectedIds = new Set(getPuzzlesByDifficulty(level).map((puzzle) => puzzle.id));
+      expect(expectedIds.size).toBeGreaterThanOrEqual(3);
+
+      for (let i = 0; i < 6; i++) {
+        const picked = pickPuzzle(level);
+        expect(picked.difficulty).toBe(level);
+        expect(expectedIds.has(picked.id)).toBe(true);
+      }
+    }
+  });
+
+  it('avoids repeating the immediately previous puzzle when alternatives exist', () => {
+    for (const level of DIFFICULTIES) {
+      const first = pickPuzzle(level, { random: () => 0 });
+      const second = pickPuzzle(level, { random: () => 0 });
+      const third = pickPuzzle(level, { previousId: second.id, random: () => 0 });
+
+      expect(first.difficulty).toBe(level);
+      expect(second.difficulty).toBe(level);
+      expect(third.difficulty).toBe(level);
+      expect(second.id).not.toBe(first.id);
+      expect(third.id).not.toBe(second.id);
+    }
+  });
+
+  it('falls back to the sole matching puzzle when no alternatives exist and throws if none match', () => {
+    const singleEasy = getPuzzlesByDifficulty('easy')[0]!;
+    const picked = pickPuzzle('easy', {
+      previousId: singleEasy.id,
+      puzzles: [singleEasy],
+    });
+    expect(picked.id).toBe(singleEasy.id);
+
+    expect(() => pickPuzzle('hard', { puzzles: [singleEasy] })).toThrow(/No puzzles available/i);
   });
 });
