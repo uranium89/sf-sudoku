@@ -1,9 +1,10 @@
 # sf-sudoku
 
-A playable Sudoku MVP built with a platform-independent core rules module and a browser UI layer.
+A playable Sudoku web app built with a platform-independent core rules module and a browser UI layer.
 
-## Features (MVP)
+## Features
 
+- **Difficulty Levels (Easy / Medium / Hard):** Accessible level selector in the header with 9 curated puzzles (3 per level), non-repeating puzzle selection, and a confirmation prompt before discarding unfinished board progress.
 - **9×9 Sudoku Grid:** Clear 3×3 box boundaries, distinct fixed clues vs. player-entered digits, and peer/selection highlights.
 - **Keyboard & Pointer Input:** Click/tap cells or navigate with arrow keys; enter digits `1`–`9` via keyboard or the on-screen keypad; erase with `Backspace`, `Delete`, `0`, or `Clear`; restore initial clues with `Reset`.
 - **Fixed-Clue Protection & Conflict Feedback:** Fixed clues cannot be overwritten and explain why when targeted; row, column, and 3×3 box conflicts are highlighted live without silently changing unrelated cells.
@@ -98,18 +99,17 @@ vercel build --prod
 vercel deploy --prod --prebuilt
 ```
 
-## Known Limitations (MVP)
+## Known Limitations
 
-- Ships with a single curated starter puzzle (`Classic #1`) to keep MVP scope focused.
+- Ships with a curated pack of 9 puzzles (3 per difficulty level) rather than a runtime puzzle generator.
 - Board progress lives in memory for the current session and resets on page reload.
 - Automated UI verification runs in `jsdom`; responsive sizing and contrast were audited via CSS tokens and layout rules (`max-width: 720px` single-column mobile breakpoint).
 
-## Post-MVP Follow-Up Ideas
+## Follow-Up Ideas
 
-The following enhancements are intentionally out of MVP scope and tracked as future follow-up work:
+The following enhancements remain out of current scope and are tracked as future follow-up work:
 
-- Puzzle generator and curated multi-puzzle pack
-- Difficulty selection (Easy / Medium / Hard)
+- Runtime Sudoku puzzle generator
 - Candidate pencil marks (notes mode)
 - Undo / redo move history
 - Hint system and elapsed-time / persistence support
