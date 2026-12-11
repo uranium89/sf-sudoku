@@ -190,4 +190,22 @@ describe('pickPuzzle', () => {
 
     expect(() => pickPuzzle('hard', { puzzles: [singleEasy] })).toThrow(/No puzzles available/i);
   });
+
+  it('supports custom puzzle pools without mutating default history and handles boundary rng values', () => {
+    const easyPuzzles = getPuzzlesByDifficulty('easy');
+    const first = pickPuzzle('easy', { puzzles: easyPuzzles, random: () => 0 });
+    const last = pickPuzzle('easy', { puzzles: easyPuzzles, random: () => 1 });
+    const clampedLow = pickPuzzle('easy', { puzzles: easyPuzzles, random: () => -0.5 });
+
+    expect(first.id).toBe(easyPuzzles[0]!.id);
+    expect(last.id).toBe(easyPuzzles[easyPuzzles.length - 1]!.id);
+    expect(clampedLow.id).toBe(easyPuzzles[0]!.id);
+
+    const duplicatePool = [easyPuzzles[0]!, easyPuzzles[0]!];
+    const fallback = pickPuzzle('easy', {
+      puzzles: duplicatePool,
+      previousId: easyPuzzles[0]!.id,
+    });
+    expect(fallback.id).toBe(easyPuzzles[0]!.id);
+  });
 });

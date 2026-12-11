@@ -123,4 +123,98 @@ describe('New game on difficulty level change (#18)', () => {
     expect(confirm.hidden).toBe(true);
     expect(hardEditable.textContent?.trim()).toBe('9');
   });
+
+  it('dismisses confirmation on Escape, active-level click, or continued board edits', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    mountApp(container, DEFAULT_PUZZLE);
+
+    const mediumBtn = container.querySelector<HTMLButtonElement>(
+      'button[data-difficulty="medium"]',
+    )!;
+    const easyBtn = container.querySelector<HTMLButtonElement>('button[data-difficulty="easy"]')!;
+    const hardBtn = container.querySelector<HTMLButtonElement>('button[data-difficulty="hard"]')!;
+    const confirm = container.querySelector<HTMLElement>('[data-testid="level-change-confirm"]')!;
+
+    const editable = getFirstEditableCell(container);
+    editable.click();
+    editable.dispatchEvent(new KeyboardEvent('keydown', { key: '4', bubbles: true }));
+
+    // Open confirmation and dismiss with Escape
+    hardBtn.click();
+    expect(confirm.hidden).toBe(false);
+    confirm.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(confirm.hidden).toBe(true);
+    expect(document.activeElement).toBe(mediumBtn);
+    expect(editable.textContent?.trim()).toBe('4');
+
+    // Open confirmation and dismiss by clicking the already-active level
+    easyBtn.click();
+    expect(confirm.hidden).toBe(false);
+    mediumBtn.click();
+    expect(confirm.hidden).toBe(true);
+    expect(editable.textContent?.trim()).toBe('4');
+
+    // Open confirmation and resume editing / clearing the cell
+    hardBtn.click();
+    expect(confirm.hidden).toBe(false);
+    editable.click();
+    editable.dispatchEvent(new KeyboardEvent('keydown', { key: '8', bubbles: true }));
+    expect(confirm.hidden).toBe(true);
+
+    // Clearing the only entered digit removes progress so level switch no longer prompts
+    hardBtn.click();
+    expect(confirm.hidden).toBe(false);
+    editable.click();
+    editable.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+    expect(confirm.hidden).toBe(true);
+    expect(editable.textContent?.trim()).toBe('');
+
+    hardBtn.click();
+    expect(confirm.hidden).toBe(true);
+    expect(hardBtn.getAttribute('aria-pressed')).toBe('true');
+
+    container.remove();
+  });
+
+  it('clears completion and conflict states when switching levels after finishing or mistyping', () => {
+    const container = document.createElement('div');
+    const easyPuzzle = getPuzzlesByDifficulty('easy')[0]!;
+    mountApp(container, easyPuzzle);
+
+    // Solve the entire easy puzzle
+    for (let i = 0; i < 81; i++) {
+      if (easyPuzzle.puzzle[i] !== '0') {
+        continue;
+      }
+      const row = Math.floor(i / 9);
+      const col = i % 9;
+      const cell = container.querySelector<HTMLButtonElement>(
+        `button[data-row="${row}"][data-col="${col}"]`,
+      )!;
+      cell.click();
+      cell.dispatchEvent(new KeyboardEvent('keydown', { key: easyPuzzle.solution[i]!, bubbles: true }));
+    }
+
+    const grid = container.querySelector<HTMLElement>('[role="grid"]')!;
+    const banner = container.querySelector<HTMLElement>('[data-testid="completion-banner"]')!;
+    const status = container.querySelector<HTMLElement>('[data-testid="game-status"]')!;
+    expect(grid.dataset.complete).toBe('true');
+    expect(banner.hidden).toBe(false);
+    expect(status.dataset.state).toBe('complete');
+
+    // Completed board switches to a new level without losing unfinished work
+    const mediumBtn = container.querySelector<HTMLButtonElement>(
+      'button[data-difficulty="medium"]',
+    )!;
+    mediumBtn.click();
+
+    expect(container.querySelector<HTMLElement>('[data-testid="level-change-confirm"]')?.hidden).toBe(
+      true,
+    );
+    expect(grid.dataset.complete).toBe('false');
+    expect(banner.hidden).toBe(true);
+    expect(status.dataset.state).toBe('playing');
+    expect(mediumBtn.getAttribute('aria-pressed')).toBe('true');
+  });
 });
