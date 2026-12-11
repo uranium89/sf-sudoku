@@ -1,8 +1,8 @@
 {
   "name": "sf-sudoku",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "A clean, playable Sudoku MVP with a platform-independent rules engine.",
+  "description": "A clean, playable Sudoku web app with difficulty levels and a platform-independent rules engine.",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
