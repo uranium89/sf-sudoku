@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**', '.vercel/**'],
+    ignores: ['dist/**', 'coverage/**', 'release-artifacts/**', 'node_modules/**', '.vercel/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -20,6 +20,15 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.es2022,
+      },
     },
   },
   {

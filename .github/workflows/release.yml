@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional release tag to verify against package.json (e.g. v0.2.0)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Resolve release tag
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="v$(node -p "require('./package.json').version")"
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Validate release metadata and tag
+        run: node scripts/release-check.mjs --tag "$RELEASE_TAG"
+
+      - name: Build (pass 1)
+        run: |
+          rm -rf dist /tmp/release-build-1
+          npm run build
+          node scripts/release-manifest.mjs --tag "$RELEASE_TAG" --out /tmp/release-build-1
+
+      - name: Rebuild and verify reproducible output (pass 2)
+        run: |
+          rm -rf dist release-artifacts
+          npm run build
+          node scripts/release-manifest.mjs --tag "$RELEASE_TAG" --out release-artifacts
+          diff -u /tmp/release-build-1/SHA256SUMS.txt release-artifacts/SHA256SUMS.txt
+
+      - name: Package deterministic release archive
+        run: |
+          STAGE_DIR="/tmp/release-stage"
+          rm -rf "$STAGE_DIR"
+          mkdir -p "$STAGE_DIR"
+          cp -R dist "$STAGE_DIR/dist"
+          cp package.json package-lock.json vercel.json CHANGELOG.md LICENSE README.md "$STAGE_DIR/"
+          cp release-artifacts/SHA256SUMS.txt release-artifacts/release-manifest.json release-artifacts/RELEASE_NOTES.md "$STAGE_DIR/"
+
+          ARCHIVE_PATH="release-artifacts/sf-sudoku-${RELEASE_TAG}.tar.gz"
+          tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+            -cf - -C "$STAGE_DIR" . | gzip -n > "$ARCHIVE_PATH"
+
+          (cd release-artifacts && sha256sum "sf-sudoku-${RELEASE_TAG}.tar.gz" > "sf-sudoku-${RELEASE_TAG}.tar.gz.sha256")
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sf-sudoku-${{ env.RELEASE_TAG }}
+          path: release-artifacts/
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+
+          PRERELEASE_FLAG=""
+          case "$RELEASE_TAG" in
+            *-*) PRERELEASE_FLAG="--prerelease" ;;
+          esac
+
+          gh release create "$RELEASE_TAG" \
+            $PRERELEASE_FLAG \
+            --verify-tag \
+            --title "sf-sudoku $RELEASE_TAG" \
+            --notes-file release-artifacts/RELEASE_NOTES.md \
+            "release-artifacts/sf-sudoku-${RELEASE_TAG}.tar.gz" \
+            "release-artifacts/sf-sudoku-${RELEASE_TAG}.tar.gz.sha256" \
+            "release-artifacts/SHA256SUMS.txt" \
+            "release-artifacts/release-manifest.json"

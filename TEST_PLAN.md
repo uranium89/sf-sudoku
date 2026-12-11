@@ -7,7 +7,7 @@ Repository verification plan covering the 20 test types for `sf-sudoku`.
 | 1 | Unit tests | run | `npm test` (`tests/core/*.test.ts`) | Verifies core board model, rules, curated puzzle pack, non-repeating selection, and architecture boundaries |
 | 2 | Component tests | skip | none | No database, queue, filesystem, or HTTP boundary (pure core + client UI) |
 | 3 | Functional tests | run | `npm test` (`tests/ui/board-ui.test.ts`, `tests/ui/validation-completion.test.ts`, `tests/ui/mvp-flow.test.ts`, `tests/ui/level-selector.test.ts`, `tests/ui/level-change.test.ts`) | Exercises full play flow, conflict feedback, fixed-clue protection, difficulty switching, confirmation prompts, and completion flow |
-| 4 | Contract tests | run | `npm test` (`tests/architecture.test.ts`, `tests/core/board.test.ts`, `tests/deployment.test.ts`) | Enforces core/UI boundary, board contracts, and Vercel deployment config |
+| 4 | Contract tests | run | `npm test` (`tests/architecture.test.ts`, `tests/core/board.test.ts`, `tests/deployment.test.ts`, `tests/release.test.ts`) | Enforces core/UI boundary, board contracts, Vercel deployment config, and release metadata/workflow contracts |
 | 5 | Acceptance tests | run | `npm test` (`tests/core/*.test.ts`, `tests/ui/*.test.ts`) | Verifies MVP and v0.2 Difficulty Levels acceptance criteria |
 | 6 | Regression tests | run | `npm test` (`tests/ui/level-change.test.ts`, `tests/core/puzzles.test.ts`) | Guards repeat-avoidance, confirmation dismissal, and completion-to-next-level resets |
 | 7 | Smoke tests | run | `npm test` (`tests/smoke.test.ts`), `npm run build` | Verifies app shell mounting and Vite production bundle |
