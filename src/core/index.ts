@@ -23,8 +23,11 @@ export {
 export {
   DEFAULT_PUZZLE,
   DIFFICULTY_CLUE_RANGES,
+  getPuzzlesByDifficulty,
+  pickPuzzle,
   STARTER_PUZZLES,
   type ClueRange,
+  type PickPuzzleOptions,
   type SudokuPuzzleDefinition,
 } from './puzzles.js';
 

@@ -248,3 +248,58 @@ export const STARTER_PUZZLES: readonly SudokuPuzzleDefinition[] = [
 ];
 
 export const DEFAULT_PUZZLE: SudokuPuzzleDefinition = STARTER_PUZZLES[0]!;
+
+export interface PickPuzzleOptions {
+  readonly previousId?: string;
+  readonly puzzles?: readonly SudokuPuzzleDefinition[];
+  readonly random?: () => number;
+}
+
+const lastPickedByLevel: Partial<Record<Difficulty, string>> = {};
+
+/**
+ * Returns all puzzles matching the requested difficulty level.
+ */
+export function getPuzzlesByDifficulty(
+  level: Difficulty,
+  puzzles: readonly SudokuPuzzleDefinition[] = STARTER_PUZZLES,
+): readonly SudokuPuzzleDefinition[] {
+  return puzzles.filter((puzzle) => puzzle.difficulty === level);
+}
+
+/**
+ * Selects a curated puzzle matching `level`, avoiding repeating the immediately
+ * previous puzzle when alternatives exist.
+ */
+export function pickPuzzle(
+  level: Difficulty,
+  options: PickPuzzleOptions = {},
+): SudokuPuzzleDefinition {
+  const pool = options.puzzles ?? STARTER_PUZZLES;
+  const matching = getPuzzlesByDifficulty(level, pool);
+
+  if (matching.length === 0) {
+    throw new Error(`No puzzles available for difficulty "${level}".`);
+  }
+
+  const excludeId =
+    options.previousId ?? (options.puzzles === undefined ? lastPickedByLevel[level] : undefined);
+  const candidates =
+    excludeId !== undefined && matching.length > 1
+      ? matching.filter((puzzle) => puzzle.id !== excludeId)
+      : matching;
+
+  const effectiveCandidates = candidates.length > 0 ? candidates : matching;
+  const rng = options.random ?? Math.random;
+  const index = Math.min(
+    effectiveCandidates.length - 1,
+    Math.max(0, Math.floor(rng() * effectiveCandidates.length)),
+  );
+  const chosen = effectiveCandidates[index]!;
+
+  if (options.puzzles === undefined) {
+    lastPickedByLevel[level] = chosen.id;
+  }
+
+  return chosen;
+}
