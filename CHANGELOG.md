@@ -2,6 +2,18 @@
 
 All notable changes to `sf-sudoku` are documented in this file.
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+(see [docs/RELEASE.md](docs/RELEASE.md) for version bump rules).
+
+## [Unreleased]
+
+### Added
+- **Repeatable Release Pipeline (`#27` / PR `#28`):** Added `scripts/release-check.mjs`, `scripts/release-manifest.mjs`, `.github/workflows/release.yml` reproducible build/GitHub Release automation, and `docs/RELEASE.md` versioning and rollback guide.
+
+### Changed
+- **Changelog Structure (`#31`):** Documented Keep a Changelog and Semantic Versioning policies and added the `Unreleased` section above released versions.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
